@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Tablas crudas cargadas por Airbyte en MotherDuck"
+    database: airbyte_curso
+    schema: main
+    tables:
+      - name: pokemon
+        description: "PokeAPI: un registro por Pokémon (source pokeapi-source)"
+      - name: github_issues
+        description: "GitHub: issues y pull requests del repositorio duckdb/duckdb"
+      - name: github_repositories
+        description: "GitHub: repositorios de la organización duckdb"
+      - name: github_issue_labels
+        description: "GitHub: etiquetas definidas en el repositorio"
+      - name: github_assignees
+        description: "GitHub: usuarios asignables del repositorio"

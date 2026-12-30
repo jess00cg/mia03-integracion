@@ -1,0 +1,10 @@
+# Copiar este archivo a ~/.dbt/profiles.yml
+# El token NO va aquí: se lee de la variable de entorno MOTHERDUCK_TOKEN.
+mia03_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "md:airbyte_curso?motherduck_token={{ env_var('MOTHERDUCK_TOKEN') }}"
+      schema: main
+      threads: 4

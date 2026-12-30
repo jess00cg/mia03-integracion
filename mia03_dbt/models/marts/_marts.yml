@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: fct_issues
+    description: "Hechos: un issue o pull request del repositorio duckdb/duckdb"
+    columns:
+      - name: issue_id
+        description: "Clave primaria del issue"
+      - name: days_to_close
+        description: "Días entre created_at y closed_at; vacío si el issue sigue abierto"
+  - name: dim_repository
+    description: "Dimensión de repositorios de GitHub"
+  - name: dim_user
+    description: "Dimensión de autores de issues"
+  - name: dim_label
+    description: "Dimensión de etiquetas de GitHub"
+  - name: dim_date
+    description: "Dimensión de fechas generada, un día por fila"
+  - name: bridge_issue_labels
+    description: "Tabla puente issue-etiqueta (muchos a muchos)"
+  - name: obt_issues
+    description: "One Big Table de issues para dashboards en Metabase"
+  - name: obt_pokemon
+    description: "One Big Table de Pokémon con su nivel de poder"
