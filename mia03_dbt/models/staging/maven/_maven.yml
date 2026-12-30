@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: stg_maven__sessions
+    description: "Sesiones web de Maven Fuzzy Factory, con canal 'direct' y campaña 'none' cuando no hay UTM."
+    columns:
+      - name: website_session_id
+        description: "Identificador de la sesión"
+        data_tests:
+          - unique
+          - not_null
+      - name: device_type
+        description: "Dispositivo de la sesión"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['desktop', 'mobile']
+      - name: utm_source
+        description: "Fuente de adquisición; 'direct' si la sesión no trae UTM"
+        data_tests:
+          - not_null
+
+  - name: stg_maven__orders
+    description: "Órdenes de Maven Fuzzy Factory con margen calculado."
+    columns:
+      - name: order_id
+        description: "Identificador de la orden"
+        data_tests:
+          - unique
+          - not_null
+      - name: website_session_id
+        description: "Sesión en la que se hizo la orden"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_maven__sessions')
+                field: website_session_id
+      - name: price_usd
+        description: "Ingreso bruto de la orden en USD"
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 500
+      - name: margin_usd
+        description: "price_usd menos cogs_usd, antes de reembolsos"
+
+  - name: stg_maven__order_items
+    description: "Ítems de cada orden con el nombre del producto."
+    columns:
+      - name: order_item_id
+        description: "Identificador del ítem"
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: "Nombre del producto"
+        data_tests:
+          - not_null
+
+  - name: stg_maven__products
+    description: "Catálogo de productos."
+    columns:
+      - name: product_id
+        description: "Identificador del producto"
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_maven__refunds
+    description: "Reembolsos por ítem de orden."
+    columns:
+      - name: order_item_refund_id
+        description: "Identificador del reembolso"
+        data_tests:
+          - unique
+          - not_null

@@ -143,3 +143,46 @@ models:
           - accepted_values:
               arguments:
                 values: ['Legendary', 'Strong', 'Normal']
+
+  - name: fct_daily_sales
+    description: "Ventas diarias de Maven Fuzzy Factory: sesiones, órdenes, conversión, revenue y margen. Grano: un día."
+    columns:
+      - name: date
+        description: "Día de la sesión"
+        data_tests:
+          - unique
+          - not_null
+      - name: conversion_rate
+        description: "Órdenes por cada 100 sesiones del día"
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+  - name: fct_channel_performance
+    description: "Desempeño por mes, canal, campaña y dispositivo."
+    columns:
+      - name: sessions
+        description: "Sesiones del segmento"
+        data_tests:
+          - not_null
+      - name: conversion_rate
+        description: "Órdenes por cada 100 sesiones del segmento"
+
+  - name: obt_orders_enriched
+    description: "One Big Table de órdenes con canal, dispositivo, producto principal y reembolsos, lista para Metabase."
+    columns:
+      - name: order_id
+        description: "Identificador de la orden"
+        data_tests:
+          - unique
+          - not_null
+      - name: order_tier
+        description: "Segmento por valor: High (100 USD o más), Medium (50 o más) o Low"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['High Value', 'Medium Value', 'Low Value']
+      - name: refund_usd
+        description: "Total reembolsado de la orden en USD; 0 si no tuvo reembolsos"

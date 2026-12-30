@@ -1,0 +1,4 @@
+prefect>=3,<4
+httpx
+python-dotenv
+dbt-duckdb>=1.12,<1.13

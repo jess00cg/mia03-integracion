@@ -16,3 +16,15 @@ sources:
         description: "GitHub: etiquetas definidas en el repositorio"
       - name: github_assignees
         description: "GitHub: usuarios asignables del repositorio"
+      - name: website_sessions
+        description: "Maven Fuzzy Factory (MySQL): una fila por sesión web"
+      - name: website_pageviews
+        description: "Maven Fuzzy Factory (MySQL): una fila por página vista"
+      - name: orders
+        description: "Maven Fuzzy Factory (MySQL): una fila por orden"
+      - name: order_items
+        description: "Maven Fuzzy Factory (MySQL): una fila por ítem de orden"
+      - name: order_item_refunds
+        description: "Maven Fuzzy Factory (MySQL): reembolsos por ítem"
+      - name: products
+        description: "Maven Fuzzy Factory (MySQL): catálogo de productos"
