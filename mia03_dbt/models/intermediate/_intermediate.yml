@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: int_github__issue_labels
+    description: "Una fila por par issue-etiqueta, obtenida al desarmar el array JSON labels."
+    columns:
+      - name: issue_id
+        description: "Issue al que pertenece la etiqueta"
+        data_tests:
+          - not_null
+      - name: label_id
+        description: "Etiqueta aplicada al issue"
+
+  - name: int_github__issues_enriched
+    description: "Issues con su repositorio, claves de fecha, días hasta el cierre y sus tres primeras etiquetas."
+    columns:
+      - name: issue_id
+        description: "Identificador del issue"
+        data_tests:
+          - unique
+          - not_null
+      - name: days_to_close
+        description: "Días entre la creación y el cierre; vacío si el issue sigue abierto"
+      - name: label_1
+        description: "Primera etiqueta del issue, si tiene"
+
+  - name: int_pokemon_with_types
+    description: "Pokémon con su tipo primario y secundario extraídos del JSON types."
+    columns:
+      - name: pokemon_id
+        description: "Identificador del Pokémon"
+        data_tests:
+          - unique
+      - name: type_primary
+        description: "Primer tipo del Pokémon"
+        data_tests:
+          - not_null

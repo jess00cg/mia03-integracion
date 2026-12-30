@@ -2,23 +2,144 @@ version: 2
 
 models:
   - name: fct_issues
-    description: "Hechos: un issue o pull request del repositorio duckdb/duckdb"
+    description: "Tabla de hechos del Star Schema. Grano: un issue o pull request del repositorio duckdb/duckdb."
+    data_tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1000
+            max_value: 10000
+      - dbt_expectations.expect_column_pair_values_A_to_be_greater_than_B:
+          arguments:
+            column_A: closed_date_key
+            column_B: created_date_key
+            or_equal: true
+            row_condition: "closed_date_key is not null"
     columns:
       - name: issue_id
         description: "Clave primaria del issue"
+        data_tests:
+          - unique
+          - not_null
+      - name: author_id
+        description: "Autor del issue (FK a dim_user)"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_user')
+                field: user_id
+      - name: repository_id
+        description: "Repositorio del issue (FK a dim_repository)"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_repository')
+                field: repository_id
+      - name: created_date_key
+        description: "Fecha de creación con formato AAAAMMDD (FK a dim_date)"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: closed_date_key
+        description: "Fecha de cierre con formato AAAAMMDD; vacía si el issue sigue abierto"
+      - name: state
+        description: "Estado del issue: open o closed"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['open', 'closed']
       - name: days_to_close
-        description: "Días entre created_at y closed_at; vacío si el issue sigue abierto"
+        description: "Días entre la creación y el cierre; vacío si el issue sigue abierto"
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 3650
+
   - name: dim_repository
-    description: "Dimensión de repositorios de GitHub"
+    description: "Dimensión de repositorios de GitHub."
+    columns:
+      - name: repository_id
+        description: "Clave primaria del repositorio"
+        data_tests:
+          - unique
+          - not_null
+
   - name: dim_user
-    description: "Dimensión de autores de issues"
+    description: "Dimensión de autores de issues."
+    columns:
+      - name: user_id
+        description: "Clave primaria del usuario de GitHub"
+        data_tests:
+          - unique
+          - not_null
+      - name: user_type
+        description: "Tipo de cuenta: User o Bot"
+
   - name: dim_label
-    description: "Dimensión de etiquetas de GitHub"
+    description: "Dimensión de etiquetas de GitHub."
+    columns:
+      - name: label_id
+        description: "Clave primaria de la etiqueta"
+        data_tests:
+          - unique
+          - not_null
+
   - name: dim_date
-    description: "Dimensión de fechas generada, un día por fila"
+    description: "Dimensión de fechas generada: un día por fila, de 2018 a 2027."
+    columns:
+      - name: date_key
+        description: "Clave primaria con formato AAAAMMDD"
+        data_tests:
+          - unique
+          - not_null
+
   - name: bridge_issue_labels
-    description: "Tabla puente issue-etiqueta (muchos a muchos)"
+    description: "Tabla puente de la relación muchos a muchos entre issues y etiquetas."
+    columns:
+      - name: issue_id
+        description: "Issue (FK a fct_issues)"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_issues')
+                field: issue_id
+      - name: label_id
+        description: "Etiqueta (FK a dim_label)"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_label')
+                field: label_id
+              config:
+                severity: warn
+
   - name: obt_issues
-    description: "One Big Table de issues para dashboards en Metabase"
+    description: "One Big Table de issues: una fila por issue con autor, repositorio y etiquetas, lista para Metabase."
+    columns:
+      - name: issue_id
+        description: "Identificador del issue"
+        data_tests:
+          - unique
+          - not_null
+      - name: labels_count
+        description: "Cantidad total de etiquetas del issue"
+      - name: label_1
+        description: "Primera etiqueta del issue"
+
   - name: obt_pokemon
-    description: "One Big Table de Pokémon con su nivel de poder"
+    description: "One Big Table de Pokémon con su nivel de poder."
+    columns:
+      - name: pokemon_id
+        description: "Identificador de PokeAPI"
+        data_tests:
+          - unique
+          - not_null
+      - name: power_tier
+        description: "Clasificación según base_experience: Legendary (200 o más), Strong (100 o más) o Normal"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Legendary', 'Strong', 'Normal']

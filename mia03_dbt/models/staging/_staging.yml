@@ -1,0 +1,72 @@
+version: 2
+
+models:
+  - name: stg_pokeapi__pokemon
+    description: "Pokémon de PokeAPI con nombres de columnas limpios. Un registro por Pokémon."
+    columns:
+      - name: pokemon_id
+        description: "Identificador del Pokémon en PokeAPI"
+        data_tests:
+          - unique
+          - not_null
+      - name: pokemon_name
+        description: "Nombre del Pokémon en minúsculas"
+        data_tests:
+          - not_null
+      - name: height
+        description: "Altura en decímetros"
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1
+                max_value: 200
+      - name: loaded_at
+        description: "Momento en que Airbyte extrajo el registro"
+
+  - name: stg_github__issues
+    description: "Issues y pull requests del repositorio duckdb/duckdb, con el autor extraído del JSON user."
+    columns:
+      - name: issue_id
+        description: "Identificador global del issue en GitHub"
+        data_tests:
+          - unique
+          - not_null
+      - name: state
+        description: "Estado del issue: open o closed"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['open', 'closed']
+      - name: is_pull_request
+        description: "Verdadero si el registro es un pull request y no un issue"
+      - name: created_at
+        description: "Fecha de creación del issue"
+        data_tests:
+          - not_null
+
+  - name: stg_github__repositories
+    description: "Repositorios de la organización duckdb en GitHub."
+    columns:
+      - name: repository_id
+        description: "Identificador del repositorio en GitHub"
+        data_tests:
+          - unique
+          - not_null
+      - name: repository_full_name
+        description: "Nombre completo, con el formato organización/repositorio"
+        data_tests:
+          - unique
+
+  - name: stg_github__issue_labels
+    description: "Etiquetas definidas en el repositorio duckdb/duckdb."
+    columns:
+      - name: label_id
+        description: "Identificador de la etiqueta en GitHub"
+        data_tests:
+          - unique
+          - not_null
+      - name: label_name
+        description: "Nombre visible de la etiqueta"
+        data_tests:
+          - not_null
